@@ -11,12 +11,14 @@ interface SearchInputProps {
   onSearch: (query: string) => Promise<void>;
   isLoading: boolean;
   placeholder?: string;
+  onOpenChat?: () => void;
 }
 
 export default function SearchInput({
   onSearch,
   isLoading,
-  placeholder = "Search anything..."
+  placeholder = "Search anything...",
+  onOpenChat
 }: SearchInputProps) {
   const [query, setQuery] = useState('');
   const searchInputRef = useRef(null);
@@ -89,11 +91,11 @@ export default function SearchInput({
                 {/*<Button className={"size-8 bg-gray-200 rounded-xl"} size={'icon'} variant={"secondary"}><Search size={12} /></Button>*/}
 
                 <Flex justify={{initial: 'start', md: 'start'}} wrap={'wrap'} className="" gap={'2'}>
-                  <Button className={'rounded-xl text-foreground'} variant={'secondary'}>
+                  <Button className={'rounded-xl text-foreground'} variant={'secondary'} type={'button'} onClick={() => onOpenChat?.()} aria-label={"Open chat"} title={"Open chat"}>
                     <ChatCircleIcon color={'mediumseagreen'} size={20} weight={'duotone'}/>
                     <Text size={'2'}>Chat</Text>
                   </Button>
-                  <Button className={'rounded-xl text-foreground'} variant={'secondary'}>
+                  <Button className={'rounded-xl text-foreground'} variant={'secondary'} type={"button"}>
                     <ImageSquareIcon color={'mediumseagreen'} size={20} weight={'duotone'} />
                     <Text size={'2'}>Images</Text>
                   </Button>

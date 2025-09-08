@@ -13,6 +13,8 @@ import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import {GithubLogoIcon} from "@phosphor-icons/react";
+import ChatDialog from "@/components/chat/ChatDialog";
+import ChatStreamingDialog from "@/components/chat-streaming/ChatStreamingDialog";
 
 // Types that match the extended exa-js interfaces from our API
 interface ExtendedSubpage {
@@ -73,6 +75,7 @@ export default function Home() {
   const [aiError, setAIError] = useState<string>('');
   const [currentQuery, setCurrentQuery] = useState<string>('');
   const requestIdRef = useRef(0);
+  const [isChatOpen, setIsChatOpen] = useState(false);
 
   const performSearch = useCallback(async (query: string) => {
     const searchStartTime = Date.now();
@@ -474,6 +477,7 @@ export default function Home() {
           <SearchInput
             onSearch={performSearch}
             isLoading={searchState === 'loading'}
+            onOpenChat={() => setIsChatOpen(true)}
           />
         </div>
 
@@ -482,6 +486,11 @@ export default function Home() {
           {renderContent()}
         </div>
       </main>
+
+      {/* Chat Dialog */}
+      {isChatOpen && (
+        <ChatStreamingDialog onClose={() => setIsChatOpen(false)} />
+      )}
 
       {/* Footer */}
       <footer className="hidden border-t border-border bg-secondary/30">
