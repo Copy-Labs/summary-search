@@ -70,16 +70,43 @@ async function withRetry<T>(
 async function generateInitialAIResponse(query: string): Promise<string> {
   log.info('Generating initial AI response based on query only', { query });
   try {
-    const prompt = `Based on the query "${query}", provide a helpful initial response that addresses what this topic is about.
+//     const prompt = `Based on the query "${query}", provide a helpful initial response that addresses what this topic is about.
+//
+// Instructions:
+// - Provide a direct, informative response about the topic
+// - Use markdown formatting with headers, bullet points, and emphasis where appropriate
+// - Include general knowledge about the subject matter
+// - Keep the response informative but concise (aim for 200-300 words)
+// - Focus on explaining what the topic is and why it might be relevant
+// - If it's a question, provide a general answer based on common knowledge
+// - Do not mention that this is an initial response or that more details will follow`;
 
-Instructions:
-- Provide a direct, informative response about the topic
-- Use markdown formatting with headers, bullet points, and emphasis where appropriate
-- Include general knowledge about the subject matter
-- Keep the response informative but concise (aim for 200-300 words)
-- Focus on explaining what the topic is and why it might be relevant
-- If it's a question, provide a general answer based on common knowledge
-- Do not mention that this is an initial response or that more details will follow`;
+    const prompt = `You are a careful assistant. Provide a grounded, comprehensive answer to the user’s query using only the provided sources.
+
+Requirements:
+- Grounding: Base claims on the sources below. If key details aren’t present, say what’s unknown.
+- Format: Markdown. Start with a one-sentence TL;DR, then a structured answer with headers and bullet points.
+- Length: 200–400 words.
+- Attribution policy: Do not include URLs or formal citations; you may say “according to the sources” without listing them.
+- Consistency: Resolve conflicts by preferring information repeated across multiple sources; if conflicts remain, acknowledge them.
+- Safety: No fabrication. Avoid making time-sensitive claims unless the sources support them.
+- Clarification: If the query is ambiguous, state the assumption you’re using in one short sentence.
+
+User query:
+"""
+${query}
+"""
+
+Sources (do not output these verbatim):
+"""
+{for each source i}
+Source {i}:
+Title: {title or "Untitled"}
+URL: {url}
+Content excerpt:
+{content/summary, truncated}
+---
+"""`
 
     const response = await withRetry(() =>
       cohere.chat({
